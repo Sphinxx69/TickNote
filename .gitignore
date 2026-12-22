@@ -1,0 +1,20 @@
+# Dependencies
+node_modules
+
+# Production build
+dist
+dist-ssr
+
+# Local env and editor files
+*.local
+.env
+.env.*
+.vscode/*
+!.vscode/extensions.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage
