@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root,
 [data-theme="obsidian"] {
@@ -159,8 +159,8 @@
 .ambient-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
   opacity: calc(0.16 * var(--ambient));
+  backface-visibility: hidden;
   will-change: transform;
   background: radial-gradient(circle at 30% 30%, var(--accent), transparent 68%);
 }
@@ -194,11 +194,15 @@
 
 .ambient-spot {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  will-change: transform;
   background: radial-gradient(
-    520px circle at var(--mx) var(--my),
+    circle closest-side,
     color-mix(in srgb, var(--accent) calc(14% * var(--ambient)), transparent),
-    transparent 65%
+    transparent
   );
 }
 
@@ -527,3 +531,49 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Mechanical flip: one seamless 560ms timeline (no gaps, no overshoot) */
+.flip-flap {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+
+.flip-flap-top {
+  transform-origin: 50% 100%;
+  animation: flip-top 560ms linear both;
+}
+
+.flip-flap-bottom {
+  transform-origin: 50% 0%;
+  animation: flip-bottom 560ms linear both;
+}
+
+@keyframes flip-top {
+  0% { transform: rotateX(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.6); }
+  50%, 100% { transform: rotateX(-90deg); }
+}
+
+@keyframes flip-bottom {
+  0%, 50% { transform: rotateX(90deg); animation-timing-function: cubic-bezier(0.1, 0.5, 0.35, 1); }
+  100% { transform: rotateX(0deg); }
+}
+
+.flip-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+}
+
+.flip-shade-fall { animation: shade-fall 560ms linear both; }
+.flip-shade-land { animation: shade-land 560ms linear both; }
+.flip-shade-reveal { animation: shade-reveal 560ms linear both; }
+.flip-shade-cast { animation: shade-cast 560ms linear both; }
+
+@keyframes shade-fall { 0% { opacity: 0; } 50%, 100% { opacity: 0.5; } }
+@keyframes shade-land { 0%, 50% { opacity: 0.5; } 100% { opacity: 0; } }
+@keyframes shade-reveal { 0% { opacity: 0.4; } 50%, 100% { opacity: 0; } }
+@keyframes shade-cast { 0% { opacity: 0; } 50% { opacity: 0.3; } 100% { opacity: 0; } }

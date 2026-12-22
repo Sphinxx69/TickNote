@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import type { SecondsDisplay, TimeParts } from '../../types/index.ts';
 
 interface MechanicalFlipClockProps {
@@ -14,30 +13,37 @@ interface FlipCardProps {
   compact?: boolean;
 }
 
+const FLIP_TOTAL_MS = 600;
+
 function FlipCard({ digit, compact = false }: FlipCardProps) {
   const [current, setCurrent] = useState(digit);
   const [previous, setPrevious] = useState(digit);
   const [flipKey, setFlipKey] = useState(0);
   const [flipping, setFlipping] = useState(false);
+  const currentRef = useRef(digit);
+  const timerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (digit === current) return;
-    setPrevious(current);
+    if (digit === currentRef.current) return;
+    setPrevious(currentRef.current);
     setCurrent(digit);
+    currentRef.current = digit;
     setFlipping(true);
     setFlipKey((k) => k + 1);
 
-    const timer = window.setTimeout(() => {
-      setFlipping(false);
-    }, 720);
-    return () => window.clearTimeout(timer);
-  }, [digit, current]);
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setFlipping(false), FLIP_TOTAL_MS);
+  }, [digit]);
 
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const scale = compact ? 0.44 : 1;
+  const r = compact ? 3 : 5;
   const dimensions = compact
     ? {
-        width: 'calc(var(--flip-w) * 0.44)',
-        height: 'calc(var(--flip-h) * 0.44)',
-        fontSize: 'calc(var(--flip-font) * 0.44)',
+        width: `calc(var(--flip-w) * ${scale})`,
+        height: `calc(var(--flip-h) * ${scale})`,
+        fontSize: `calc(var(--flip-font) * ${scale})`,
       }
     : {
         width: 'var(--flip-w)',
@@ -47,128 +53,95 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
 
   const glyphColor = compact ? 'var(--accent)' : 'var(--text-primary)';
 
+  const glyph = (value: string, bottom: boolean) => (
+    <div
+      className="absolute left-0 flex w-full items-center justify-center"
+      style={{
+        height: '200%',
+        top: bottom ? '-100%' : 0,
+        color: glyphColor,
+        letterSpacing: '-0.03em',
+      }}
+    >
+      {value}
+    </div>
+  );
+
+  const half = (bottom: boolean): React.CSSProperties => ({
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    [bottom ? 'bottom' : 'top']: 0,
+    height: '50%',
+    overflow: 'hidden',
+    [bottom ? 'borderBottomLeftRadius' : 'borderTopLeftRadius']: r,
+    [bottom ? 'borderBottomRightRadius' : 'borderTopRightRadius']: r,
+    backgroundColor: bottom ? 'var(--flip-bottom)' : 'var(--flip-top)',
+    willChange: 'transform',
+    transform: 'translateZ(0)',
+  });
+
   return (
     <div
       className="relative select-none font-display font-medium tabular-nums"
       style={{
         ...dimensions,
-        perspective: '800px',
+        perspective: '1100px',
+        perspectiveOrigin: '50% 50%',
         lineHeight: 1,
         border: '1px solid var(--flip-edge)',
-        borderRadius: compact ? '4px' : '6px',
+        borderRadius: compact ? 4 : 6,
         backgroundColor: 'var(--flip-bottom)',
         boxShadow:
           '0 18px 36px -14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05)',
       }}
     >
-      {/* Static upper half: new digit */}
-      <div
-        className="absolute inset-x-0 top-0 overflow-hidden"
-        style={{
-          height: '50%',
-          backgroundColor: 'var(--flip-top)',
-          borderTopLeftRadius: compact ? '3px' : '5px',
-          borderTopRightRadius: compact ? '3px' : '5px',
-        }}
-      >
-        <div
-          className="flex w-full items-center justify-center"
-          style={{
-            height: '200%',
-            color: glyphColor,
-            letterSpacing: '-0.03em',
-          }}
-        >
-          {current}
-        </div>
+      {/* Static top: reveals the NEW digit as the flap falls away */}
+      <div style={half(false)}>
+        {glyph(current, false)}
+        {flipping && (
+          <div
+            key={`st-${flipKey}`}
+            className="flip-shade flip-shade-reveal"
+            aria-hidden="true"
+          />
+        )}
       </div>
 
-      {/* Static lower half: old digit while flipping, else current digit */}
-      <div
-        className="absolute inset-x-0 bottom-0 overflow-hidden"
-        style={{
-          height: '50%',
-          backgroundColor: 'var(--flip-bottom)',
-          borderBottomLeftRadius: compact ? '3px' : '5px',
-          borderBottomRightRadius: compact ? '3px' : '5px',
-        }}
-      >
-        <div
-          className="flex w-full items-center justify-center"
-          style={{
-            height: '200%',
-            transform: 'translateY(-50%)',
-            color: glyphColor,
-            letterSpacing: '-0.03em',
-          }}
-        >
-          {flipping ? previous : current}
-        </div>
+      {/* Static bottom: holds the OLD digit until the new flap lands */}
+      <div style={half(true)}>
+        {glyph(flipping ? previous : current, true)}
+        {flipping && (
+          <div
+            key={`sb-${flipKey}`}
+            className="flip-shade flip-shade-cast"
+            aria-hidden="true"
+          />
+        )}
       </div>
 
-      {/* Animated falling top flap: previous digit */}
       {flipping && (
-        <motion.div
-          key={`top-${flipKey}`}
-          initial={{ rotateX: 0 }}
-          animate={{ rotateX: -90 }}
-          transition={{ duration: 0.26, ease: [0.5, 0, 0.9, 0.6] }}
-          className="absolute inset-x-0 top-0 overflow-hidden"
-          style={{
-            height: '50%',
-            backgroundColor: 'var(--flip-top)',
-            backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.04), rgba(0,0,0,0.18))',
-            transformOrigin: 'bottom center',
-            backfaceVisibility: 'hidden',
-            borderTopLeftRadius: compact ? '3px' : '5px',
-            borderTopRightRadius: compact ? '3px' : '5px',
-            zIndex: 3,
-          }}
-        >
+        <>
+          {/* Falling top flap (old digit) */}
           <div
-            className="flex w-full items-center justify-center"
-            style={{
-              height: '200%',
-              color: glyphColor,
-              letterSpacing: '-0.03em',
-            }}
+            key={`top-${flipKey}`}
+            className="flip-flap flip-flap-top"
+            style={{ ...half(false), zIndex: 3, transform: undefined }}
           >
-            {previous}
+            {glyph(previous, false)}
+            <div className="flip-shade flip-shade-fall" aria-hidden="true" />
           </div>
-        </motion.div>
-      )}
 
-      {/* Animated unfolding bottom flap: new digit */}
-      {flipping && (
-        <motion.div
-          key={`bot-${flipKey}`}
-          initial={{ rotateX: 90 }}
-          animate={{ rotateX: 0 }}
-          transition={{ duration: 0.42, delay: 0.24, ease: [0.34, 1.4, 0.5, 1] }}
-          className="absolute inset-x-0 bottom-0 overflow-hidden"
-          style={{
-            height: '50%',
-            backgroundColor: 'var(--flip-bottom)',
-            backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.22), rgba(255,255,255,0.02))',
-            transformOrigin: 'top center',
-            backfaceVisibility: 'hidden',
-            borderBottomLeftRadius: compact ? '3px' : '5px',
-            borderBottomRightRadius: compact ? '3px' : '5px',
-            zIndex: 4,
-          }}
-        >
+          {/* Landing bottom flap (new digit) */}
           <div
-            className="flex w-full items-center justify-center"
-            style={{
-              height: '200%',
-              transform: 'translateY(-50%)',
-              color: glyphColor,
-              letterSpacing: '-0.03em',
-            }}
+            key={`bot-${flipKey}`}
+            className="flip-flap flip-flap-bottom"
+            style={{ ...half(true), zIndex: 4, transform: undefined }}
           >
-            {current}
+            {glyph(current, true)}
+            <div className="flip-shade flip-shade-land" aria-hidden="true" />
           </div>
-        </motion.div>
+        </>
       )}
 
       {/* Razor-thin split-flap center hinge */}
@@ -177,6 +150,7 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
         style={{
           height: '1px',
           backgroundColor: 'var(--flip-hinge)',
+          boxShadow: '0 1px 0 rgba(255,255,255,0.04)',
           zIndex: 5,
         }}
         aria-hidden="true"

@@ -7,10 +7,12 @@ import { useEffect, useRef } from 'react';
  */
 export function AmbientBackground() {
   const ref = useRef<HTMLDivElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const spot = spotRef.current;
+    if (!el || !spot) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let tx = window.innerWidth / 2;
@@ -22,13 +24,17 @@ export function AmbientBackground() {
     const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const tick = () => {
-      x += (tx - x) * 0.07;
-      y += (ty - y) * 0.07;
-      el.style.setProperty('--mx', `${x.toFixed(1)}px`);
-      el.style.setProperty('--my', `${y.toFixed(1)}px`);
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      spot.style.transform = `translate3d(${(x - 260).toFixed(1)}px, ${(y - 260).toFixed(1)}px, 0)`;
+      if (Math.abs(tx - x) < 0.3 && Math.abs(ty - y) < 0.3) {
+        raf = 0; // settled: stop the loop, zero idle cost
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -45,7 +51,7 @@ export function AmbientBackground() {
       <div className="ambient-orb ambient-orb-a" />
       <div className="ambient-orb ambient-orb-b" />
       <div className="ambient-orb ambient-orb-c" />
-      <div className="ambient-spot" />
+      <div ref={spotRef} className="ambient-spot" />
       <div className="ambient-vignette" />
     </div>
   );
