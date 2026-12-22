@@ -61,12 +61,15 @@ export function ControlBar({
       style={{
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? 'auto' : 'none',
-        transition: visible ? 'opacity 80ms ease-out' : 'opacity 420ms ease-out',
+        transition: visible
+          ? 'opacity 220ms ease-out, transform 500ms cubic-bezier(0.22,1,0.36,1)'
+          : 'opacity 600ms ease-out, transform 600ms cubic-bezier(0.22,1,0.36,1)',
+        transform: visible ? 'translateY(0)' : 'translateY(-10px)',
       }}
     >
       <div className="flex items-center gap-2.5">
         <span
-          className="h-2 w-2 rounded-[1px]"
+          className="pulse-dot h-2 w-2 rounded-[1px]"
           style={{ backgroundColor: 'var(--accent)' }}
           aria-hidden="true"
         />

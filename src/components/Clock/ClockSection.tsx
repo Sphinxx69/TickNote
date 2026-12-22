@@ -1,4 +1,5 @@
 import { PanelRightOpen } from 'lucide-react';
+import { motion } from 'framer-motion';
 import type { ClockFaceId, SecondsDisplay } from '../../types/index.ts';
 import { formatTimeParts } from '../../utils/schedule.ts';
 import { DateDisplay } from './DateDisplay.tsx';
@@ -33,13 +34,23 @@ export function ClockSection({
   const secondsValue = now.getSeconds();
   const secondEven = secondsValue % 2 === 0;
 
+  const spring = {
+    layout: { type: 'spring' as const, stiffness: 170, damping: 26, mass: 0.9 },
+  };
+
   return (
-    <div
+    <motion.div
+      layout="position"
+      transition={spring}
       className={`flex w-full flex-col ${
         focusMode ? 'items-center text-center' : 'items-start'
       }`}
     >
-      <div className={focusMode ? 'flex justify-center' : ''}>
+      <motion.div
+        layout="position"
+        transition={spring}
+        className={focusMode ? 'flex justify-center' : ''}
+      >
         {clockFace === 'swiss-digital' && (
           <SwissDigitalClock
             time={time}
@@ -67,7 +78,7 @@ export function ClockSection({
             secondEven={secondEven}
           />
         )}
-      </div>
+      </motion.div>
 
       <DateDisplay
         now={now}
@@ -97,6 +108,6 @@ export function ClockSection({
           <span>Show notes</span>
         </button>
       )}
-    </div>
+    </motion.div>
   );
 }

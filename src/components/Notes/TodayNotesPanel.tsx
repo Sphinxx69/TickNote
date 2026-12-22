@@ -102,18 +102,23 @@ export function TodayNotesPanel({
       ) : (
         <ul className="ticknote-scroll max-h-[58vh] overflow-y-auto pr-1" role="list">
           <AnimatePresence initial={false}>
-            {visibleNotes.map((note) => {
+            {visibleNotes.map((note, index) => {
               const done = isNoteCompletedOnDate(note, dateKey);
               const badge = formatScheduleBadge(note);
 
               return (
                 <motion.li
                   key={note.id}
-                  layout
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: done ? 0.42 : 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  layout="position"
+                  initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
+                  animate={{ opacity: done ? 0.42 : 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, x: 24, filter: 'blur(4px)' }}
+                  transition={{
+                    duration: 0.5,
+                    ease: [0.22, 1, 0.36, 1],
+                    delay: Math.min(index * 0.06, 0.4),
+                    layout: { type: 'spring', stiffness: 420, damping: 38 },
+                  }}
                   className="note-row group relative flex items-center gap-2 border-b px-2.5"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >

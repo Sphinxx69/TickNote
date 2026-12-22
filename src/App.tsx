@@ -24,6 +24,7 @@ import { ScheduleManagerDrawer } from './components/Notes/ScheduleManagerDrawer.
 import { SettingsDrawer } from './components/Settings/SettingsDrawer.tsx';
 import { ControlBar } from './components/Chrome/ControlBar.tsx';
 import { GrainOverlay } from './components/Chrome/GrainOverlay.tsx';
+import { AmbientBackground } from './components/Chrome/AmbientBackground.tsx';
 import { UndoToast } from './components/Chrome/UndoToast.tsx';
 
 export default function App() {
@@ -150,7 +151,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`relative min-h-screen w-full overflow-hidden transition-colors duration-200 ${
+        className={`relative min-h-screen w-full overflow-hidden transition-colors duration-700 ${
           hideCursor ? 'standby-cursor-hidden' : ''
         }`}
         style={{
@@ -158,6 +159,7 @@ export default function App() {
           color: 'var(--text-primary)',
         }}
       >
+        <AmbientBackground />
         <GrainOverlay />
 
         <ControlBar
@@ -182,8 +184,21 @@ export default function App() {
         />
 
         <motion.main
-          animate={{ x: shiftOffset.x, y: shiftOffset.y }}
-          transition={{ duration: 4.5, ease: 'easeInOut' }}
+          initial={{ opacity: 0, scale: 0.97, filter: 'blur(10px)' }}
+          animate={{
+            x: shiftOffset.x,
+            y: shiftOffset.y,
+            opacity: 1,
+            scale: 1,
+            filter: 'blur(0px)',
+          }}
+          transition={{
+            x: { duration: 4.5, ease: 'easeInOut' },
+            y: { duration: 4.5, ease: 'easeInOut' },
+            opacity: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+            scale: { duration: 1.3, ease: [0.22, 1, 0.36, 1] },
+            filter: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+          }}
           className="relative z-20 flex min-h-screen w-full items-center justify-center px-6 py-20 sm:px-10 lg:px-16"
         >
           <div
@@ -193,7 +208,9 @@ export default function App() {
                 : 'grid-cols-1 gap-12 lg:grid-cols-[58fr_1px_42fr] lg:gap-0'
             }`}
           >
-            <div
+            <motion.div
+              layout="position"
+              transition={{ layout: { type: 'spring', stiffness: 170, damping: 26, mass: 0.9 } }}
               className={`flex items-center ${
                 preferences.focusMode
                   ? 'w-full justify-center'
@@ -211,28 +228,28 @@ export default function App() {
                 onSelectWeekday={openManagerForWeekday}
                 onExitFocusMode={() => updatePreferences({ focusMode: false })}
               />
-            </div>
+            </motion.div>
 
-            <AnimatePresence initial={false}>
+            <AnimatePresence initial={false} mode="popLayout">
               {!preferences.focusMode && (
-                <>
                   <motion.div
                     key="split-divider"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
+                    initial={{ opacity: 0, scaleY: 0.6 }}
+                    animate={{ opacity: 1, scaleY: 1 }}
+                    exit={{ opacity: 0, scaleY: 0.6 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     className="hidden h-[56vh] max-h-[520px] w-px lg:block"
                     style={{ backgroundColor: 'var(--border-subtle)' }}
                     aria-hidden="true"
                   />
-
+              )}
+              {!preferences.focusMode && (
                   <motion.div
                     key="notes-column"
-                    initial={{ opacity: 0, x: 16 }}
+                    initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 16 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    exit={{ opacity: 0, x: 24 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full lg:pl-14 xl:pl-20"
                   >
                     <TodayNotesPanel
@@ -247,7 +264,6 @@ export default function App() {
                       onOpenManager={openManager}
                     />
                   </motion.div>
-                </>
               )}
             </AnimatePresence>
           </div>

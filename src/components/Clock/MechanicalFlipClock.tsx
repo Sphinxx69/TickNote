@@ -29,7 +29,7 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
 
     const timer = window.setTimeout(() => {
       setFlipping(false);
-    }, 560);
+    }, 720);
     return () => window.clearTimeout(timer);
   }, [digit, current]);
 
@@ -57,6 +57,8 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
         border: '1px solid var(--flip-edge)',
         borderRadius: compact ? '4px' : '6px',
         backgroundColor: 'var(--flip-bottom)',
+        boxShadow:
+          '0 18px 36px -14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05)',
       }}
     >
       {/* Static upper half: new digit */}
@@ -110,11 +112,12 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
           key={`top-${flipKey}`}
           initial={{ rotateX: 0 }}
           animate={{ rotateX: -90 }}
-          transition={{ duration: 0.24, ease: [0.4, 0, 0.9, 0.5] }}
+          transition={{ duration: 0.26, ease: [0.5, 0, 0.9, 0.6] }}
           className="absolute inset-x-0 top-0 overflow-hidden"
           style={{
             height: '50%',
             backgroundColor: 'var(--flip-top)',
+            backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.04), rgba(0,0,0,0.18))',
             transformOrigin: 'bottom center',
             backfaceVisibility: 'hidden',
             borderTopLeftRadius: compact ? '3px' : '5px',
@@ -141,11 +144,12 @@ function FlipCard({ digit, compact = false }: FlipCardProps) {
           key={`bot-${flipKey}`}
           initial={{ rotateX: 90 }}
           animate={{ rotateX: 0 }}
-          transition={{ duration: 0.28, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.42, delay: 0.24, ease: [0.34, 1.4, 0.5, 1] }}
           className="absolute inset-x-0 bottom-0 overflow-hidden"
           style={{
             height: '50%',
             backgroundColor: 'var(--flip-bottom)',
+            backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.22), rgba(255,255,255,0.02))',
             transformOrigin: 'top center',
             backfaceVisibility: 'hidden',
             borderBottomLeftRadius: compact ? '3px' : '5px',
